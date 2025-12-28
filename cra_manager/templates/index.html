@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Dashboard</h2>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total Days Worked</h5>
+                <p class="card-text display-4">{{ report.summary.total_days }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Total Expenses</h5>
+                <p class="card-text display-4">{{ report.summary.total_expenses }} €</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mt-4">Generated CRA Files</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Year</th>
+            <th>Month</th>
+            <th>Days Worked</th>
+            <th>File</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cra in report.cras %}
+        <tr>
+            <td>{{ cra.year }}</td>
+            <td>{{ cra.month }}</td>
+            <td>{{ cra.days_worked }}</td>
+            <td>{{ cra.filename }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3 class="mt-4">Generated NDF Files</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Year</th>
+            <th>Month</th>
+            <th>Total Amount</th>
+            <th>File</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ndf in report.ndfs %}
+        <tr>
+            <td>{{ ndf.year }}</td>
+            <td>{{ ndf.month }}</td>
+            <td>{{ ndf.total_amount }}</td>
+            <td>{{ ndf.filename }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
