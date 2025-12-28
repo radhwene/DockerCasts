@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Generate CRA</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label for="year" class="form-label">Year</label>
+        <input type="number" class="form-control" id="year" name="year" value="{{ default_year }}" required onchange="updateHolidays()">
+    </div>
+    <div class="mb-3">
+        <label for="month" class="form-label">Month</label>
+        <input type="number" class="form-control" id="month" name="month" min="1" max="12" value="1" required onchange="updateHolidays()">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Worked Days</label>
+        <div class="row">
+            {% for day in range(1, 32) %}
+            <div class="col-1 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input day-checkbox" type="checkbox" name="day" value="{{ day }}" id="day{{ day }}">
+                    <label class="form-check-label" for="day{{ day }}" id="label{{ day }}">
+                        {{ day }}
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <small class="text-muted"><span class="badge bg-danger">F</span> indicates a public holiday (Férié).</small>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Generate</button>
+</form>
+
+<script>
+    // List of holidays passed from backend
+    const holidays = {{ holidays | tojson }};
+
+    function updateHolidays() {
+        const year = parseInt(document.getElementById('year').value);
+        const month = parseInt(document.getElementById('month').value);
+
+        if (!year || !month) return;
+
+        // Loop through all checkboxes
+        for (let i = 1; i <= 31; i++) {
+            const checkbox = document.getElementById('day' + i);
+            const label = document.getElementById('label' + i);
+
+            // Default state
+            label.innerHTML = i;
+            label.classList.remove('text-danger', 'fw-bold');
+
+            // Construct date string YYYY-MM-DD
+            // Month is 0-indexed in JS Date but we use 1-based ISO string here
+            const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+
+            if (holidays.includes(dateStr)) {
+                label.innerHTML = i + ' <span class="badge bg-danger" style="font-size:0.6em">F</span>';
+                label.classList.add('text-danger', 'fw-bold');
+                // Optional: Uncheck if it was checked? Or let user decide.
+                // Preventing errors: maybe warn if checked?
+            }
+
+            // Hide invalid days (e.g. Feb 30)
+            const dateObj = new Date(year, month - 1, i);
+            if (dateObj.getMonth() !== month - 1) {
+                 checkbox.parentElement.parentElement.style.display = 'none';
+            } else {
+                 checkbox.parentElement.parentElement.style.display = 'block';
+            }
+        }
+    }
+
+    // Initial call
+    document.addEventListener('DOMContentLoaded', updateHolidays);
+</script>
+{% endblock %}
